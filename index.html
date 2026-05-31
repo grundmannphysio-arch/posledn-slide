@@ -1,0 +1,970 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"/>
+<title>Atletický Deník</title>
+<style>
+:root{
+  --bg:#080f1e;--bg2:#0d1a30;--bg3:#142240;
+  --teal:#00B5CC;--teal2:#0094a8;
+  --w:#f0f6ff;--g:#6a8aaa;--g2:#a8c0d8;
+  --green:#16a34a;--grbg:rgba(22,163,74,.1);--grbd:rgba(22,163,74,.25);
+  --yellow:#d97706;--yebg:rgba(217,119,6,.1);--yebd:rgba(217,119,6,.25);
+  --orange:#ea580c;--orbg:rgba(234,88,12,.1);--orbd:rgba(234,88,12,.25);
+  --red:#dc2626;--rebg:rgba(220,38,38,.1);--rebd:rgba(220,38,38,.25);
+  --bd:rgba(255,255,255,.07);--r:14px;--rs:10px;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:var(--bg)}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:var(--w);display:flex;flex-direction:column;max-width:430px;margin:0 auto}
+#app{flex:1;overflow-y:auto;overflow-x:hidden;padding-bottom:76px}
+#app::-webkit-scrollbar{display:none}
+
+/* NAV */
+.bnav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;background:var(--bg2);border-top:1px solid var(--bd);display:flex;z-index:50;padding-bottom:env(safe-area-inset-bottom,0)}
+.ni{flex:1;display:flex;flex-direction:column;align-items:center;padding:9px 0 7px;gap:3px;cursor:pointer;border:none;background:none;color:var(--g);transition:color .2s;font-family:inherit}
+.ni.on{color:var(--teal)}
+.ni-ic{font-size:19px;line-height:1}.ni-lb{font-size:10px;font-weight:600;letter-spacing:.03em}
+.fab{position:fixed;bottom:82px;right:calc(50% - 215px + 16px);width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,var(--teal),var(--teal2));color:#fff;font-size:26px;border:none;cursor:pointer;z-index:51;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 20px rgba(0,181,204,.4);transition:transform .15s}
+.fab:active{transform:scale(.94)}
+
+/* PAGES */
+.pg{display:none;padding:16px 14px 8px}.pg.on{display:block}
+
+/* MODALS */
+.mbg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:60;align-items:flex-end;max-width:430px;left:50%;transform:translateX(-50%)}
+.mbg.on{display:flex}
+.modal{background:var(--bg2);border-radius:24px 24px 0 0;padding:20px 16px 36px;width:100%;max-height:94vh;overflow-y:auto}
+.modal::-webkit-scrollbar{display:none}
+.mh{width:36px;height:4px;background:var(--bd);border-radius:2px;margin:0 auto 18px}
+.mt{font-size:19px;font-weight:800;margin-bottom:3px;letter-spacing:-.01em}
+.ms{font-size:12px;color:var(--g);margin-bottom:18px}
+
+/* TYPOGRAPHY */
+.sec{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--g);margin-bottom:10px}
+
+/* CARDS */
+.card{background:rgba(255,255,255,.04);border:1px solid var(--bd);border-radius:var(--r);padding:14px;margin-bottom:10px}
+
+/* STATUS */
+.sc{border-radius:var(--r);padding:15px;margin-bottom:10px;border:1px solid transparent}
+.sc.green{background:var(--grbg);border-color:var(--grbd)}
+.sc.yellow{background:var(--yebg);border-color:var(--yebd)}
+.sc.orange{background:var(--orbg);border-color:var(--orbd)}
+.sc.red{background:var(--rebg);border-color:var(--rebd)}
+.sc.neutral{background:rgba(255,255,255,.03);border-color:var(--bd)}
+.sc-row{display:flex;align-items:center;gap:10px;margin-bottom:5px}
+.sc-ic{font-size:20px}.sc-lb{font-size:14px;font-weight:700}
+.sc-lb.green{color:var(--green)}.sc-lb.yellow{color:var(--yellow)}.sc-lb.orange{color:var(--orange)}.sc-lb.red{color:var(--red)}.sc-lb.neutral{color:var(--g2)}
+.sc-tx{font-size:12px;line-height:1.55}
+.sc-tx.green{color:#bbf7d0}.sc-tx.yellow{color:#fde68a}.sc-tx.orange{color:#fed7aa}.sc-tx.red{color:#fecaca}.sc-tx.neutral{color:var(--g)}
+
+/* ACWR HEAD */
+.acwr-head{background:linear-gradient(135deg,var(--bg3),var(--bg2));border-radius:var(--r);padding:20px;margin-bottom:10px;border:1px solid var(--bd);position:relative;overflow:hidden}
+.acwr-head::before{content:'';position:absolute;right:-20px;top:-20px;width:120px;height:120px;border-radius:50%;background:radial-gradient(circle,rgba(0,181,204,.07),transparent 70%)}
+.az-row{display:flex;gap:4px;margin-top:10px}
+.az{flex:1;height:4px;border-radius:2px}
+.az.b{background:#3b82f6}.az.g{background:var(--green)}.az.o{background:var(--orange)}.az.r{background:var(--red)}
+.az-lb{display:flex;justify-content:space-between;font-size:9px;color:var(--g);margin-top:3px}
+
+/* EA HEAD */
+.ea-head{border-radius:var(--r);padding:18px;margin-bottom:10px;border:1px solid var(--bd)}
+.ea-big{font-size:48px;font-weight:900;letter-spacing:-.03em;line-height:1}
+.ea-thresh{display:flex;gap:6px;margin-top:10px}
+.ea-seg{flex:1;height:4px;border-radius:2px}
+
+/* BUTTONS */
+.btn{display:block;width:100%;padding:14px;border-radius:var(--rs);font-size:14px;font-weight:700;border:none;cursor:pointer;transition:opacity .15s,transform .1s;font-family:inherit}
+.btn:active{transform:scale(.98)}
+.btn-p{background:linear-gradient(135deg,var(--teal),var(--teal2));color:#fff}
+.btn-p:disabled{opacity:.4;cursor:default}
+.btn-g{background:rgba(255,255,255,.05);color:var(--g2);border:1px solid var(--bd)}
+.btn-ig{background:linear-gradient(135deg,#833ab4,#fd1d1d,#fcb045);color:#fff}
+
+/* INPUTS */
+.fl{margin-bottom:15px}
+.fl-lb{font-size:13px;font-weight:600;color:var(--g2);margin-bottom:8px;display:flex;justify-content:space-between;align-items:baseline}
+.fv{font-size:18px;font-weight:900;color:var(--teal)}
+input[type=range]{width:100%;height:6px;border-radius:3px;appearance:none;cursor:pointer;outline:none;background:linear-gradient(90deg,var(--teal) var(--pct,50%),rgba(255,255,255,.1) var(--pct,50%))}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:22px;height:22px;border-radius:50%;background:var(--bg2);border:3px solid var(--teal);cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+input[type=number],input[type=text],input[type=date]{background:rgba(255,255,255,.06);border:1.5px solid var(--bd);border-radius:var(--rs);color:var(--w);font-size:15px;font-weight:600;padding:11px 13px;width:100%;font-family:inherit;outline:none;transition:border-color .15s;color-scheme:dark}
+input[type=number]{-moz-appearance:textfield}
+input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none}
+input:focus{border-color:var(--teal)}
+input::placeholder{color:var(--g);font-weight:400}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+/* CHIPS & RPE */
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:14px}
+.chip{padding:8px 13px;border-radius:100px;border:1.5px solid var(--bd);background:rgba(255,255,255,.04);font-size:13px;font-weight:600;cursor:pointer;transition:all .15s;color:var(--g2);font-family:inherit}
+.chip.on{background:rgba(0,181,204,.15);border-color:rgba(0,181,204,.4);color:var(--teal)}
+.rpe-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:6px}
+.rpe-btn{aspect-ratio:1;border-radius:var(--rs);border:1.5px solid var(--bd);background:rgba(255,255,255,.04);font-size:15px;font-weight:800;cursor:pointer;transition:all .15s;color:var(--g);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-family:inherit}
+.rpe-btn .rn{font-size:18px;font-weight:900}.rpe-btn .rl{font-size:8px;font-weight:600;text-transform:uppercase}
+.rpe-btn.on{border-width:2px}
+.rpe-btn[data-r="1"].on,.rpe-btn[data-r="2"].on{background:rgba(22,163,74,.2);border-color:var(--green);color:var(--green)}
+.rpe-btn[data-r="3"].on,.rpe-btn[data-r="4"].on{background:rgba(74,222,128,.15);border-color:#4ade80;color:#4ade80}
+.rpe-btn[data-r="5"].on,.rpe-btn[data-r="6"].on{background:rgba(217,119,6,.15);border-color:var(--yellow);color:var(--yellow)}
+.rpe-btn[data-r="7"].on,.rpe-btn[data-r="8"].on{background:rgba(234,88,12,.2);border-color:var(--orange);color:var(--orange)}
+.rpe-btn[data-r="9"].on,.rpe-btn[data-r="10"].on{background:rgba(220,38,38,.2);border-color:var(--red);color:var(--red)}
+.fuel-row{display:flex;gap:8px;margin-bottom:14px}
+.fuel-btn{flex:1;padding:11px;border-radius:var(--rs);border:1.5px solid var(--bd);background:rgba(255,255,255,.04);font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;color:var(--g2);transition:all .15s;text-align:center}
+.fuel-btn.yes{background:rgba(22,163,74,.15);border-color:var(--green);color:var(--green)}
+.fuel-btn.no{background:rgba(220,38,38,.1);border-color:var(--red);color:var(--red)}
+
+/* SESSIONS */
+.sess-item{display:flex;align-items:center;gap:11px;padding:11px;border-radius:var(--rs);background:rgba(255,255,255,.04);border:1px solid var(--bd);margin-bottom:8px}
+.sess-sp{width:38px;height:38px;border-radius:10px;background:rgba(0,181,204,.1);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.del-btn{background:none;border:none;color:var(--g);font-size:17px;cursor:pointer;padding:4px;opacity:.55;font-family:inherit}
+.del-btn:hover{opacity:1;color:var(--red)}
+
+/* CHARTS */
+.chart-wrap{background:rgba(255,255,255,.02);border:1px solid var(--bd);border-radius:var(--r);padding:14px;margin-bottom:10px;overflow:hidden}
+.chart-t{font-size:12px;font-weight:700;color:var(--g2);margin-bottom:10px}
+svg text{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif}
+
+/* WELLNESS GRID */
+.well-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.well-card{background:rgba(255,255,255,.04);border:1px solid var(--bd);border-radius:var(--rs);padding:12px;text-align:center}
+.well-val{font-size:24px;font-weight:900;color:var(--teal)}
+.well-lb{font-size:10px;color:var(--g);margin-top:3px}
+
+/* EA INLINE */
+.ea-inline{border-radius:var(--rs);padding:12px;border:1px solid transparent;margin-bottom:10px}
+.ea-inline.green{background:var(--grbg);border-color:var(--grbd)}
+.ea-inline.yellow{background:var(--yebg);border-color:var(--yebd)}
+.ea-inline.red{background:var(--rebg);border-color:var(--rebd)}
+.ea-inline.neutral{background:rgba(255,255,255,.03);border-color:var(--bd)}
+
+/* REF */
+.ref-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.ref-card{background:rgba(255,255,255,.04);border:1px solid var(--bd);border-radius:var(--rs);padding:12px}
+.ref-num{font-size:22px;font-weight:900;color:var(--teal)}
+.ref-unit{font-size:10px;color:var(--g);font-weight:500}
+.ref-desc{font-size:11px;color:var(--g2);margin-top:3px;line-height:1.4}
+
+/* SETTINGS */
+.set-info{background:rgba(0,181,204,.05);border:1px solid rgba(0,181,204,.15);border-radius:var(--rs);padding:12px;margin-top:10px}
+.set-info p{font-size:12px;color:var(--g2);line-height:1.55}
+.set-info strong{color:var(--teal)}
+
+/* IG BANNER */
+.ig-banner{background:linear-gradient(135deg,rgba(131,58,180,.12),rgba(253,29,29,.08),rgba(252,176,69,.08));border:1px solid rgba(253,29,29,.2);border-radius:var(--r);padding:16px;margin-bottom:10px}
+.ig-banner h4{font-size:14px;font-weight:700;margin-bottom:5px}
+.ig-banner p{font-size:12px;color:var(--g2);margin-bottom:12px;line-height:1.55}
+
+/* MISC */
+.badge{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:100px;font-size:10px;font-weight:700}
+.badge.ok{background:var(--grbg);color:var(--green);border:1px solid var(--grbd)}
+.badge.warn{background:var(--yebg);color:var(--yellow);border:1px solid var(--yebd)}
+.sup-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--bd)}
+.sup-row:last-child{border:none}
+.empty{text-align:center;padding:30px 16px}
+.spacer{height:14px}
+.divider{height:1px;background:var(--bd);margin:12px 0}
+.hint{font-size:11px;color:var(--g);margin-top:5px;line-height:1.45}
+.cb-step{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--bd)}
+.cb-step:last-child{border:none}
+.cb-num{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;flex-shrink:0;margin-top:1px}
+.cb-tx{font-size:12px;color:var(--g2);line-height:1.5}
+.cb-tx strong{color:var(--w);display:block}
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- ════ PAGE: HOME ════ -->
+<div class="pg on" id="pg-home">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+    <div>
+      <div style="font-size:20px;font-weight:900;letter-spacing:-.01em">Atletický Deník</div>
+      <div id="home-date" style="font-size:11px;color:var(--g);margin-top:2px"></div>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px">
+      <div id="home-streak" style="background:rgba(0,181,204,.1);border:1px solid rgba(0,181,204,.2);border-radius:100px;padding:5px 10px;font-size:11px;font-weight:700;color:var(--teal)">🔥 0 dní</div>
+      <button onclick="openSettings()" style="background:rgba(255,255,255,.06);border:1px solid var(--bd);border-radius:8px;padding:7px 9px;cursor:pointer;font-size:15px;color:var(--g)">⚙️</button>
+    </div>
+  </div>
+  <div id="home-acwr"></div>
+  <div id="home-ea-alert"></div>
+  <div class="sec" style="margin-top:4px">DNES · ZÁKLADY</div>
+  <div id="home-daily"></div>
+  <div class="sec">POSLEDNÍ TRÉNINKY</div>
+  <div id="home-sessions"></div>
+</div>
+
+<!-- ════ PAGE: DASHBOARD ════ -->
+<div class="pg" id="pg-dash">
+  <div style="font-size:20px;font-weight:900;margin-bottom:3px;letter-spacing:-.01em">Graf zátěže</div>
+  <div style="font-size:12px;color:var(--g);margin-bottom:14px">EWMA ACWR · Hulin et al., BJSports 2016</div>
+  <div id="dash-card"></div>
+  <div class="chart-wrap"><div class="chart-t">Týdenní AU · posledních 8 týdnů (line = EWMA ACWR)</div><svg id="chart-weekly" width="100%" height="165" viewBox="0 0 360 165"></svg></div>
+  <div class="chart-wrap"><div class="chart-t">Denní AU · posledních 14 dní</div><svg id="chart-daily" width="100%" height="120" viewBox="0 0 360 120"></svg></div>
+  <div class="sec">COMEBACK KALKULÁTOR</div>
+  <div class="card">
+    <div style="font-size:14px;font-weight:700;margin-bottom:10px">Po pauze / zranění</div>
+    <div class="fl">
+      <div class="fl-lb">Délka pauzy <span class="fv" id="cb-v">7 dní</span></div>
+      <input type="range" id="cb-s" min="3" max="42" step="1" value="7" style="--pct:12.5%" oninput="updateComeback()"/>
+      <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--g);margin-top:4px"><span>3 dny</span><span>6 týdnů</span></div>
+    </div>
+    <div id="cb-out"></div>
+  </div>
+  <div class="spacer"></div>
+</div>
+
+<!-- ════ PAGE: SESSIONS ════ -->
+<div class="pg" id="pg-sessions">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+    <div style="font-size:20px;font-weight:900;letter-spacing:-.01em">Tréninky</div>
+    <button class="btn btn-g" style="width:auto;padding:8px 12px;font-size:12px" onclick="exportCSV()">⬇ Export CSV</button>
+  </div>
+  <div id="sess-all"></div>
+</div>
+
+<!-- ════ PAGE: WELLNESS ════ -->
+<div class="pg" id="pg-well">
+  <div style="font-size:20px;font-weight:900;margin-bottom:3px;letter-spacing:-.01em">Wellness & EA</div>
+  <div style="font-size:12px;color:var(--g);margin-bottom:14px">Spánek · energetická dostupnost · pohoda</div>
+  <!-- Today's EA big card -->
+  <div id="well-ea-today"></div>
+  <!-- Form -->
+  <div id="well-form"></div>
+  <!-- 7-day trends -->
+  <div class="sec">POSLEDNÍCH 7 DNÍ</div>
+  <div class="well-grid" id="well-avgs"></div>
+  <div class="chart-wrap"><div class="chart-t">EA (kcal/kg FFM) · posledních 7 dní · thresh 30/45</div><svg id="chart-ea" width="100%" height="120" viewBox="0 0 360 120"></svg></div>
+  <!-- Reference -->
+  <div class="sec">REFERENCE · IOC 2023</div>
+  <div class="ref-grid">
+    <div class="ref-card"><div class="ref-num">&lt;30</div><div class="ref-unit">kcal/kg FFM</div><div class="ref-desc">🔴 Riziko RED-S: kosti, hormony, výkon, imunita</div></div>
+    <div class="ref-card"><div class="ref-num">30–45</div><div class="ref-unit">kcal/kg FFM</div><div class="ref-desc">🟡 Suboptimální – přidej jídlo po tréninku</div></div>
+    <div class="ref-card"><div class="ref-num">≥45</div><div class="ref-unit">kcal/kg FFM</div><div class="ref-desc">🟢 Optimální energetická dostupnost</div></div>
+    <div class="ref-card"><div class="ref-num">≥8h</div><div class="ref-unit">spánek / noc</div><div class="ref-desc">1.7× nižší riziko zranění · Milewski 2014</div></div>
+  </div>
+  <!-- Suplementy -->
+  <div class="sec">SUPLEMENTY</div>
+  <div class="card">
+    <div class="sup-row"><span style="font-size:13px;font-weight:600">Kreatin 3–5 g/den</span><span style="color:var(--green);font-weight:700;font-size:12px">✓ Funguje</span></div>
+    <div class="sup-row"><span style="font-size:13px;font-weight:600">Kofein 3–6 mg/kg</span><span style="color:var(--green);font-weight:700;font-size:12px">✓ Funguje</span></div>
+    <div class="sup-row"><span style="font-size:13px;font-weight:600">Vitamín D</span><span style="color:var(--yellow);font-weight:700;font-size:12px">⚠ Při deficitu</span></div>
+    <div class="sup-row"><span style="font-size:13px;font-weight:600">Protein prášek</span><span style="color:var(--yellow);font-weight:700;font-size:12px">⚠ Jídlo = lepší</span></div>
+    <div class="sup-row"><span style="font-size:13px;font-weight:600">BCAA</span><span style="color:var(--red);font-weight:700;font-size:12px">✕ Zbytečné</span></div>
+    <div class="sup-row"><span style="font-size:13px;font-weight:600">Kloubní výživa</span><span style="color:var(--red);font-weight:700;font-size:12px">✕ Bez evidence</span></div>
+  </div>
+  <!-- IG Banner -->
+  <div class="ig-banner">
+    <h4>📊 Chceš tabulku pro trenéra nebo fyzioterapeuta?</h4>
+    <p>Celý ACWR + EA log v Excelu, nebo pomoc pokud appka nefunguje jak má.</p>
+    <button class="btn btn-ig" onclick="openIG()">Napsat na Instagram →</button>
+  </div>
+  <div class="spacer"></div>
+</div>
+</div>
+
+<!-- FAB -->
+<button class="fab" onclick="openModal()">+</button>
+
+<!-- NAV -->
+<nav class="bnav">
+  <button class="ni on" id="ni-home" onclick="showPage('home')"><div class="ni-ic">🏠</div><div class="ni-lb">Přehled</div></button>
+  <button class="ni" id="ni-dash" onclick="showPage('dash')"><div class="ni-ic">📊</div><div class="ni-lb">Graf</div></button>
+  <button class="ni" id="ni-sessions" onclick="showPage('sessions')"><div class="ni-ic">📋</div><div class="ni-lb">Tréninky</div></button>
+  <button class="ni" id="ni-well" onclick="showPage('well')"><div class="ni-ic">🥗</div><div class="ni-lb">Wellness</div></button>
+</nav>
+
+<!-- ═══ MODAL: SETTINGS ═══ -->
+<div class="mbg" id="mb-set" onclick="closeMBg('mb-set',event)">
+<div class="modal">
+  <div class="mh"></div>
+  <div class="mt">Nastavení profilu</div>
+  <div class="ms">Potřebné pro výpočet energetické dostupnosti (FFM)</div>
+  <div class="two-col">
+    <div class="fl"><div class="fl-lb">Váha (kg)</div><input type="number" id="set-wt" placeholder="80" min="30" max="200" oninput="updateFFMPreview()"/></div>
+    <div class="fl"><div class="fl-lb">% tělesného tuku <small style="font-weight:400;color:var(--g)">(nepovinné)</small></div><input type="number" id="set-bf" placeholder="12" min="3" max="50" oninput="updateFFMPreview()"/></div>
+  </div>
+  <div id="ffm-preview" class="set-info" style="display:none">
+    <p>Beztukový hmotnost (FFM): <strong id="ffm-val">–</strong> kg<br>
+    <span style="font-size:11px;color:var(--g)">Bez zadaného % tuku: odhad FFM = váha × 0.75</span></p>
+  </div>
+  <div class="spacer"></div>
+  <button class="btn btn-p" onclick="saveSettingsModal()">Uložit nastavení</button>
+  <div style="height:8px"></div>
+  <button class="btn btn-g" onclick="closeModal2('mb-set')">Zrušit</button>
+</div>
+</div>
+
+<!-- ═══ MODAL: LOG SESSION ═══ -->
+<div class="mbg" id="mb-sess" onclick="closeMBg('mb-sess',event)">
+<div class="modal">
+  <div class="mh"></div>
+  <div class="mt">Zaznamenat trénink</div>
+  <div class="ms">sRPE × čas = AU → EWMA ACWR</div>
+  <div class="fl">
+    <div class="fl-lb">Datum tréninku</div>
+    <input type="date" id="m-date" oninput="checkSave()"/>
+  </div>
+  <div class="fl-lb" style="margin-bottom:8px">Sport / typ</div>
+  <div class="chips">
+    <button class="chip" data-s="⚾ Baseball" onclick="setSport(this)">⚾ Baseball</button>
+    <button class="chip" data-s="⚽ Fotbal" onclick="setSport(this)">⚽ Fotbal</button>
+    <button class="chip" data-s="🏃 Atletika" onclick="setSport(this)">🏃 Atletika</button>
+    <button class="chip" data-s="🏋️ Silák" onclick="setSport(this)">🏋️ Silák</button>
+    <button class="chip" data-s="🏊 Plavání" onclick="setSport(this)">🏊 Plavání</button>
+    <button class="chip" data-s="🚴 Kolo" onclick="setSport(this)">🚴 Kolo</button>
+    <button class="chip" data-s="🏀 Basketbal" onclick="setSport(this)">🏀 Basketbal</button>
+    <button class="chip" data-s="🎯 Jiné" onclick="setSport(this)">🎯 Jiné</button>
+  </div>
+  <div class="fl"><div class="fl-lb">Délka (minuty)</div><input type="number" id="m-dur" placeholder="90" min="5" max="360" oninput="updateAU()"/></div>
+  <div class="fl-lb" style="margin-bottom:8px">Intenzita (sRPE) <span id="rpe-hint" style="font-size:10px;color:var(--g);font-weight:400;float:right;max-width:55%"></span></div>
+  <div class="rpe-grid">
+    <button class="rpe-btn" data-r="1" onclick="setRPE(1)"><div class="rn">1</div><div class="rl">Klid</div></button>
+    <button class="rpe-btn" data-r="2" onclick="setRPE(2)"><div class="rn">2</div><div class="rl">Lehce</div></button>
+    <button class="rpe-btn" data-r="3" onclick="setRPE(3)"><div class="rn">3</div><div class="rl">Mírně</div></button>
+    <button class="rpe-btn" data-r="4" onclick="setRPE(4)"><div class="rn">4</div><div class="rl">Střední</div></button>
+    <button class="rpe-btn" data-r="5" onclick="setRPE(5)"><div class="rn">5</div><div class="rl">Náročné</div></button>
+    <button class="rpe-btn" data-r="6" onclick="setRPE(6)"><div class="rn">6</div><div class="rl">Těžké</div></button>
+    <button class="rpe-btn" data-r="7" onclick="setRPE(7)"><div class="rn">7</div><div class="rl">Velmi tz.</div></button>
+    <button class="rpe-btn" data-r="8" onclick="setRPE(8)"><div class="rn">8</div><div class="rl">Extrém</div></button>
+    <button class="rpe-btn" data-r="9" onclick="setRPE(9)"><div class="rn">9</div><div class="rl">Max−1</div></button>
+    <button class="rpe-btn" data-r="10" onclick="setRPE(10)"><div class="rn">10</div><div class="rl">MAX!</div></button>
+  </div>
+  <div id="au-prev" style="display:none;background:rgba(0,181,204,.07);border:1px solid rgba(0,181,204,.2);border-radius:var(--rs);padding:11px;margin-bottom:14px;text-align:center">
+    <div style="font-size:10px;color:var(--g);margin-bottom:2px">AU = sRPE × min</div>
+    <div id="au-val" style="font-size:26px;font-weight:900;color:var(--teal)"></div>
+  </div>
+  <div class="fl-lb" style="margin-bottom:8px">Jídlo do 45 min po tréninku?</div>
+  <div class="fuel-row">
+    <button class="fuel-btn" id="f-yes" onclick="setFuel(true)">✅ Ano</button>
+    <button class="fuel-btn" id="f-no" onclick="setFuel(false)">❌ Ne</button>
+  </div>
+  <div class="fl"><div class="fl-lb">Poznámka <small style="font-weight:400;color:var(--g)">(nepovinné)</small></div><input type="text" id="m-notes" placeholder="Pocit, bolest, podmínky..."/></div>
+  <div id="m-acwr-prev" style="display:none;margin-bottom:12px"></div>
+  <button class="btn btn-p" id="save-btn" onclick="saveSession()" disabled>Uložit trénink</button>
+  <div style="height:8px"></div>
+  <button class="btn btn-g" onclick="closeModal2('mb-sess')">Zrušit</button>
+</div>
+</div>
+
+<!-- ═══ MODAL: WELLNESS ═══ -->
+<div class="mbg" id="mb-well" onclick="closeMBg('mb-well',event)">
+<div class="modal">
+  <div class="mh"></div>
+  <div class="mt">Wellness & EA</div>
+  <div class="ms" id="wm-date-sub"></div>
+
+  <!-- Sleep -->
+  <div class="fl">
+    <div class="fl-lb">Spánek dnešní noc <span class="fv" id="wm-sv">7.5h</span></div>
+    <input type="range" id="wm-sleep" min="4" max="12" step="0.5" value="7.5" style="--pct:45.8%" oninput="wmSleep()"/>
+    <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--g);margin-top:4px"><span>4h</span><span>12h</span></div>
+    <div id="wm-sw" style="display:none" class="hint" style="color:var(--red);font-weight:600">⚠ Pod 8h = zvýšené riziko zranění · Milewski 2014</div>
+  </div>
+
+  <!-- Feeling -->
+  <div class="fl-lb" style="margin-bottom:8px">Celkový pocit dnes <small style="font-weight:400;color:var(--g)">(1=špatný · 5=výborný)</small></div>
+  <div style="display:flex;gap:7px;margin-bottom:14px" id="wm-feel">
+    <button class="rpe-btn" data-wf="1" onclick="setWF(1)" style="aspect-ratio:auto;padding:10px 0"><div class="rn">1</div><div class="rl">Špatně</div></button>
+    <button class="rpe-btn" data-wf="2" onclick="setWF(2)" style="aspect-ratio:auto;padding:10px 0"><div class="rn">2</div><div class="rl">Nízko</div></button>
+    <button class="rpe-btn" data-wf="3" onclick="setWF(3)" style="aspect-ratio:auto;padding:10px 0"><div class="rn">3</div><div class="rl">OK</div></button>
+    <button class="rpe-btn" data-wf="4" onclick="setWF(4)" style="aspect-ratio:auto;padding:10px 0"><div class="rn">4</div><div class="rl">Dobře</div></button>
+    <button class="rpe-btn" data-wf="5" onclick="setWF(5)" style="aspect-ratio:auto;padding:10px 0"><div class="rn">5</div><div class="rl">Skvěle</div></button>
+  </div>
+
+  <!-- Soreness -->
+  <div class="fl-lb" style="margin-bottom:8px">Bolestivost / únava svalů <small style="font-weight:400;color:var(--g)">(1=žádná · 5=silná)</small></div>
+  <div style="display:flex;gap:7px;margin-bottom:16px" id="wm-sore">
+    <button class="rpe-btn" data-ws="1" onclick="setWS(1)" style="aspect-ratio:auto;padding:10px 0"><div class="rn">1</div></button>
+    <button class="rpe-btn" data-ws="2" onclick="setWS(2)" style="aspect-ratio:auto;padding:10px 0"><div class="rn">2</div></button>
+    <button class="rpe-btn" data-ws="3" onclick="setWS(3)" style="aspect-ratio:auto;padding:10px 0"><div class="rn">3</div></button>
+    <button class="rpe-btn" data-ws="4" onclick="setWS(4)" style="aspect-ratio:auto;padding:10px 0"><div class="rn">4</div></button>
+    <button class="rpe-btn" data-ws="5" onclick="setWS(5)" style="aspect-ratio:auto;padding:10px 0"><div class="rn">5</div></button>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- EA SECTION -->
+  <div id="ea-section">
+    <div style="font-size:13px;font-weight:700;color:var(--teal);margin-bottom:12px">⚡ Energetická dostupnost (EA)</div>
+
+    <div class="fl">
+      <div class="fl-lb">Příjem kalorií dnes (z aplikace)</div>
+      <input type="number" id="wm-intake" placeholder="2800 kcal" min="500" max="8000" oninput="updateEAPreview()"/>
+      <div class="hint">Z MyFitnessPal, Cronometer, Lifesum nebo odhad</div>
+    </div>
+
+    <div class="fl">
+      <div class="fl-lb">Výdej při tréninku (z hodinek)
+        <small id="eee-est-btn" style="font-size:10px;color:var(--teal);font-weight:600;cursor:pointer" onclick="fillEEEEstimate()">použít odhad ↓</small>
+      </div>
+      <input type="number" id="wm-eee" placeholder="650 kcal" min="0" max="5000" oninput="updateEAPreview()"/>
+      <div id="eee-est-hint" class="hint"></div>
+    </div>
+
+    <div id="ea-result" style="display:none"></div>
+    <div id="ea-no-settings" style="display:none;background:rgba(217,119,6,.08);border:1px solid var(--yebd);border-radius:var(--rs);padding:11px;margin-bottom:12px">
+      <p style="font-size:12px;color:var(--yellow)">⚠ Zadej svou váhu v nastavení (⚙️) pro výpočet EA.</p>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+  <button class="btn btn-p" id="wm-save" onclick="saveWell()" disabled>Uložit wellness</button>
+  <div style="height:8px"></div>
+  <button class="btn btn-g" onclick="closeModal2('mb-well')">Zrušit</button>
+</div>
+</div>
+
+<script>
+// ════════════════════════════════════════════════
+// STORAGE
+// ════════════════════════════════════════════════
+const LS=(k,fb)=>{try{return JSON.parse(localStorage.getItem(k)||fb||'null')}catch{return null}};
+const LSW=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
+const getSess=()=>LS('ad4_sess','[]')||[];
+const getWell=()=>LS('ad4_well','[]')||[];
+const getSettings=()=>LS('ad4_set','{}')||{};
+const saveSess=v=>LSW('ad4_sess',v);
+const saveWell2=v=>LSW('ad4_well',v);
+const saveSet=v=>LSW('ad4_set',v);
+
+// ════════════════════════════════════════════════
+// DATE UTILS
+// ════════════════════════════════════════════════
+const today=()=>new Date().toISOString().split('T')[0];
+const dAgo=n=>{const d=new Date();d.setDate(d.getDate()-n);return d.toISOString().split('T')[0]};
+const addD=(s,n)=>{const d=new Date(s+'T12:00:00');d.setDate(d.getDate()+n);return d.toISOString().split('T')[0]};
+const fmtS=s=>{if(!s)return'';return new Date(s+'T12:00:00').toLocaleDateString('cs-CZ',{day:'numeric',month:'short'})};
+const fmtL=s=>{if(!s)return'';return new Date(s+'T12:00:00').toLocaleDateString('cs-CZ',{weekday:'short',day:'numeric',month:'long'})};
+
+// ════════════════════════════════════════════════
+// FFM CALCULATION
+// EA = (Intake − EEE) / FFM
+// FFM = weight × (1 − BF/100) or weight × 0.75
+// Thresholds: <30 RED | 30–45 YELLOW | ≥45 GREEN
+// Source: Mountjoy et al., IOC Consensus 2023, BJSports
+// ════════════════════════════════════════════════
+function getFFM(){
+  const s=getSettings();
+  if(!s.weight) return null;
+  return s.bodyFat ? parseFloat((s.weight*(1-s.bodyFat/100)).toFixed(1)) : parseFloat((s.weight*0.75).toFixed(1));
+}
+function calcEA(intake,eee,ffm){
+  if(!ffm||!intake||intake<=0) return null;
+  return parseFloat(((intake-eee)/ffm).toFixed(1));
+}
+function eaStatus(ea){
+  if(ea===null) return{cls:'neutral',label:'–',desc:'Zadej příjem a výdej pro výpočet.',icon:'📊'};
+  if(ea<30)  return{cls:'red',   label:'Kriticky nízká EA', desc:`${ea} kcal/kg FFM – pod 30. Riziko RED-S: stresové zlomeniny, hormonální dysregulace, pokles výkonu.`,icon:'🔴'};
+  if(ea<45)  return{cls:'yellow',label:'Suboptimální EA',   desc:`${ea} kcal/kg FFM – mezi 30–45. Přidej jídlo po tréninku nebo sniž výdej.`,icon:'⚠️'};
+  return         {cls:'green', label:'Optimální EA',       desc:`${ea} kcal/kg FFM – nad 45. Energetická dostupnost v pořádku.`,icon:'✅'};
+}
+
+// EEE estimate from sessions (MET-based)
+// Reference: Ainsworth et al., Medicine & Science in Sports & Exercise, 2011
+const metMap={1:2.5,2:3,3:4,4:5.5,5:7,6:8.5,7:10,8:12,9:14,10:16};
+function estimateEEE(sessions,weight,date){
+  if(!weight||!date) return 0;
+  const ds=sessions.filter(s=>s.date===date);
+  return Math.round(ds.reduce((a,s)=>{
+    const met=metMap[s.rpe]||7;
+    return a+met*weight*(s.duration/60);
+  },0));
+}
+
+// ════════════════════════════════════════════════
+// EWMA ACWR (Hulin et al. BJSports 2016)
+// λa = 2/(7+1) = 0.25 | λc = 2/(28+1) ≈ 0.069
+// ════════════════════════════════════════════════
+const λa=2/8,λc=2/29;
+function computeEWMA(sessions,upTo){
+  const end=upTo||today();
+  if(!sessions.length) return{acute:0,chronic:0,ratio:null,daysData:0,reliable:false,series:{}};
+  const auMap={};
+  sessions.forEach(s=>{auMap[s.date]=(auMap[s.date]||0)+s.au});
+  const oldest=Object.keys(auMap).sort()[0];
+  if(oldest>end) return{acute:0,chronic:0,ratio:null,daysData:0,reliable:false,series:{}};
+  let ea=0,ec=0,days=0;
+  const series={};
+  let cur=oldest;
+  while(cur<=end){
+    const au=auMap[cur]||0;
+    ea=λa*au+(1-λa)*ea;
+    ec=λc*au+(1-λc)*ec;
+    days++;
+    series[cur]={acute:ea,chronic:ec,ratio:ec>0?ea/ec:null};
+    cur=addD(cur,1);
+  }
+  const ratio=ec>0?parseFloat((ea/ec).toFixed(2)):null;
+  return{acute:Math.round(ea),chronic:Math.round(ec),ratio,daysData:days,reliable:days>=21,series};
+}
+function acwrSt(r){
+  if(r===null) return{cls:'neutral',label:'Nedostatek dat',desc:'Potřeba ≥3 týdny záznamů pro spolehlivé EWMA.',icon:'📊'};
+  if(r<0.8)   return{cls:'yellow',label:'Podtrénink',     desc:`ACWR ${r} · Zátěž pod chronickou základnou.`,icon:'⚠️'};
+  if(r<=1.3)  return{cls:'green', label:'Optimální',      desc:`ACWR ${r} · Ideální poměr.`,icon:'✅'};
+  if(r<=1.5)  return{cls:'orange',label:'Zvýšené riziko', desc:`ACWR ${r} · Přetížení. Přidej regeneraci.`,icon:'🔶'};
+  return            {cls:'red',   label:'Vysoké riziko',  desc:`ACWR ${r} · 2–4× vyšší riziko zranění (Gabbett 2016).`,icon:'🔴'};
+}
+
+// ════════════════════════════════════════════════
+// SETTINGS MODAL
+// ════════════════════════════════════════════════
+function openSettings(){
+  const s=getSettings();
+  document.getElementById('set-wt').value=s.weight||'';
+  document.getElementById('set-bf').value=s.bodyFat||'';
+  updateFFMPreview();
+  document.getElementById('mb-set').classList.add('on');
+}
+function updateFFMPreview(){
+  const wt=parseFloat(document.getElementById('set-wt').value);
+  const bf=parseFloat(document.getElementById('set-bf').value);
+  const prev=document.getElementById('ffm-preview');
+  if(!wt){prev.style.display='none';return;}
+  prev.style.display='block';
+  const ffm=bf?parseFloat((wt*(1-bf/100)).toFixed(1)):parseFloat((wt*0.75).toFixed(1));
+  document.getElementById('ffm-val').textContent=ffm;
+}
+function saveSettingsModal(){
+  const wt=parseFloat(document.getElementById('set-wt').value);
+  const bf=parseFloat(document.getElementById('set-bf').value);
+  if(!wt||wt<30){alert('Zadej platnou váhu.');return;}
+  const s={weight:wt};
+  if(bf&&bf>0&&bf<60) s.bodyFat=bf;
+  saveSet(s);closeModal2('mb-set');renderAll();
+}
+
+// ════════════════════════════════════════════════
+// SESSION MODAL STATE
+// ════════════════════════════════════════════════
+const M={sport:null,dur:null,rpe:null,fuel:null,date:today()};
+function openModal(){
+  Object.assign(M,{sport:null,dur:null,rpe:null,fuel:null,date:today()});
+  document.getElementById('m-date').value=today();
+  document.getElementById('m-date').max=today();
+  document.getElementById('m-date').min=dAgo(365);
+  document.getElementById('m-dur').value='';
+  document.getElementById('m-notes').value='';
+  document.getElementById('au-prev').style.display='none';
+  document.getElementById('m-acwr-prev').style.display='none';
+  document.getElementById('save-btn').disabled=true;
+  document.querySelectorAll('.chip').forEach(c=>c.classList.remove('on'));
+  document.querySelectorAll('.rpe-btn').forEach(b=>b.classList.remove('on'));
+  document.getElementById('f-yes').className='fuel-btn';
+  document.getElementById('f-no').className='fuel-btn';
+  document.getElementById('rpe-hint').textContent='';
+  document.getElementById('mb-sess').classList.add('on');
+}
+const rpeL=['','Velmi lehký','Velmi lehký','Lehký','Lehký–střední','Střední','Těžký','Velmi těžký','Extrémní','Téměř max','MAX'];
+function setSport(el){document.querySelectorAll('.chip').forEach(c=>c.classList.remove('on'));el.classList.add('on');M.sport=el.dataset.s;checkSave()}
+function setRPE(n){M.rpe=n;document.querySelectorAll('.rpe-btn').forEach(b=>b.classList.remove('on'));document.querySelector(`.rpe-btn[data-r="${n}"]`).classList.add('on');document.getElementById('rpe-hint').textContent=rpeL[n]||'';updateAU()}
+function setFuel(v){M.fuel=v;document.getElementById('f-yes').className='fuel-btn'+(v===true?' yes':'');document.getElementById('f-no').className='fuel-btn'+(v===false?' no':'');checkSave()}
+function updateAU(){
+  const d=parseInt(document.getElementById('m-dur').value);
+  M.dur=isNaN(d)||d<=0?null:d;
+  M.date=document.getElementById('m-date').value||today();
+  if(M.dur&&M.rpe){
+    const au=M.dur*M.rpe;
+    document.getElementById('au-val').textContent=au+' AU';
+    document.getElementById('au-prev').style.display='block';
+    const r=computeEWMA([...getSess(),{id:'p',date:M.date,au}]);
+    if(r.ratio!==null){
+      const st=acwrSt(r.ratio);
+      document.getElementById('m-acwr-prev').style.display='block';
+      document.getElementById('m-acwr-prev').innerHTML=`<div class="sc ${st.cls}"><div class="sc-row"><div class="sc-ic">${st.icon}</div><div class="sc-lb ${st.cls}">ACWR po uložení: ${r.ratio}</div></div><div class="sc-tx ${st.cls}">${st.desc}</div></div>`;
+    }
+  }else{document.getElementById('au-prev').style.display='none';document.getElementById('m-acwr-prev').style.display='none'}
+  checkSave();
+}
+function checkSave(){document.getElementById('save-btn').disabled=!(M.sport&&M.dur&&M.rpe&&M.fuel!==null)}
+function saveSession(){
+  const s={id:Date.now(),date:M.date,sport:M.sport,duration:M.dur,rpe:M.rpe,au:M.dur*M.rpe,fuel:M.fuel,notes:document.getElementById('m-notes').value.trim()};
+  const all=[...getSess(),s].sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id);
+  saveSess(all);closeModal2('mb-sess');renderAll();
+}
+function deleteSession(id){if(confirm('Smazat trénink?')){saveSess(getSess().filter(s=>s.id!==id));renderAll()}}
+
+// ════════════════════════════════════════════════
+// WELLNESS MODAL STATE
+// ════════════════════════════════════════════════
+const WM={sleep:7.5,feel:null,sore:null,intake:null,eee:null,ea:null};
+function openWM(){
+  Object.assign(WM,{sleep:7.5,feel:null,sore:null,intake:null,eee:null,ea:null});
+  document.getElementById('wm-sleep').value=7.5;wmSleep();
+  document.querySelectorAll('[data-wf],[data-ws]').forEach(b=>b.classList.remove('on'));
+  document.getElementById('wm-intake').value='';
+  document.getElementById('wm-eee').value='';
+  document.getElementById('ea-result').style.display='none';
+  document.getElementById('wm-save').disabled=true;
+  document.getElementById('wm-date-sub').textContent=fmtL(today());
+  // Pre-fill EEE estimate
+  const settings=getSettings();
+  const est=estimateEEE(getSess(),settings.weight,today());
+  document.getElementById('eee-est-hint').textContent=est>0?`Odhad z dnešních tréninků: ${est} kcal (MET×váha×čas). Hodinky jsou přesnější.`:'Zadej výdej z hodinek (Garmin, Polar, Apple Watch...)';
+  // Show/hide ea section
+  const ffm=getFFM();
+  document.getElementById('ea-no-settings').style.display=ffm?'none':'block';
+  document.getElementById('mb-well').classList.add('on');
+}
+function fillEEEEstimate(){
+  const settings=getSettings();
+  const est=estimateEEE(getSess(),settings.weight,today());
+  if(est>0){document.getElementById('wm-eee').value=est;WM.eee=est;updateEAPreview()}
+}
+function wmSleep(){
+  const v=parseFloat(document.getElementById('wm-sleep').value);WM.sleep=v;
+  const p=((v-4)/8)*100;document.getElementById('wm-sleep').style.setProperty('--pct',p+'%');
+  const c=v>=8?'var(--green)':v>=7?'var(--yellow)':'var(--red)';
+  document.getElementById('wm-sleep').style.background=`linear-gradient(90deg,${c} ${p}%,rgba(255,255,255,.1) ${p}%)`;
+  document.getElementById('wm-sv').textContent=v+'h';document.getElementById('wm-sv').style.color=c;
+  document.getElementById('wm-sw').style.display=v<8?'block':'none';
+  chkWM();
+}
+function setWF(n){WM.feel=n;document.querySelectorAll('[data-wf]').forEach(b=>b.classList.remove('on'));document.querySelector(`[data-wf="${n}"]`).classList.add('on');chkWM()}
+function setWS(n){WM.sore=n;document.querySelectorAll('[data-ws]').forEach(b=>b.classList.remove('on'));document.querySelector(`[data-ws="${n}"]`).classList.add('on');chkWM()}
+function chkWM(){document.getElementById('wm-save').disabled=!(WM.feel&&WM.sore)}
+function updateEAPreview(){
+  const intake=parseFloat(document.getElementById('wm-intake').value);
+  const eee=parseFloat(document.getElementById('wm-eee').value)||0;
+  WM.intake=isNaN(intake)?null:intake;
+  WM.eee=isNaN(eee)?0:eee;
+  const ffm=getFFM();
+  if(!ffm){document.getElementById('ea-result').style.display='none';return}
+  if(!WM.intake){document.getElementById('ea-result').style.display='none';return}
+  const ea=calcEA(WM.intake,WM.eee,ffm);
+  WM.ea=ea;
+  const st=eaStatus(ea);
+  const clrMap2={green:'var(--green)',yellow:'var(--yellow)',red:'var(--red)',neutral:'var(--g)'};
+  document.getElementById('ea-result').style.display='block';
+  document.getElementById('ea-result').innerHTML=`<div class="sc ${st.cls}"><div class="sc-row"><div class="sc-ic">${st.icon}</div><div class="sc-lb ${st.cls}">${st.label}</div></div><div class="sc-tx ${st.cls}">${st.desc}</div><div style="font-size:11px;color:var(--g);margin-top:8px">${WM.intake} kcal příjem − ${WM.eee} kcal EEE = ${WM.intake-WM.eee} kcal čistý · ÷ ${ffm} kg FFM = <strong style="color:${clrMap2[st.cls]}">${ea} kcal/kg FFM</strong></div></div>`;
+}
+function saveWell(){
+  const t=today();
+  const all=getWell().filter(w=>w.date!==t);
+  const entry={date:t,sleep:WM.sleep,feel:WM.feel,sore:WM.sore};
+  if(WM.intake) entry.intake=WM.intake;
+  if(WM.eee!=null) entry.eee=WM.eee;
+  if(WM.ea!==null) entry.ea=WM.ea;
+  all.unshift(entry);
+  saveWell2(all);closeModal2('mb-well');renderAll();
+}
+
+// ════════════════════════════════════════════════
+// MODAL HELPERS
+// ════════════════════════════════════════════════
+function closeModal2(id){document.getElementById(id).classList.remove('on')}
+function closeMBg(id,e){if(e.target.id===id)closeModal2(id)}
+function openIG(){window.open('https://instagram.com/mediscope_cz','_blank')}
+
+// ════════════════════════════════════════════════
+// CHARTS
+// ════════════════════════════════════════════════
+const clrs={green:'var(--green)',yellow:'var(--yellow)',orange:'var(--orange)',red:'var(--red)',neutral:'var(--g)'};
+
+function drawWeekly(sessions){
+  const svg=document.getElementById('chart-weekly');if(!svg)return;
+  const ewSeries=computeEWMA(sessions).series;
+  const weeks=[];
+  for(let w=7;w>=0;w--){
+    const end=dAgo(w*7),start=dAgo(w*7+6);
+    const au=sessions.filter(s=>s.date>=start&&s.date<=end).reduce((a,s)=>a+s.au,0);
+    const ser=ewSeries[end];
+    weeks.push({label:fmtS(start),au,ratio:ser?.ratio??null});
+  }
+  const maxAU=Math.max(...weeks.map(w=>w.au),100);
+  const W=360,H=165,pL=32,pR=8,pT=10,pB=34,zH=H-pT-pB;
+  const bw=(W-pL-pR)/weeks.length-5;
+  let html='';
+  const acwrPts=[];
+  weeks.forEach((w,i)=>{
+    const x=pL+i*((W-pL-pR)/weeks.length)+((W-pL-pR)/weeks.length-bw)/2;
+    const bh=w.au>0?Math.max((w.au/maxAU)*zH,2):0;
+    const y=pT+zH-bh;
+    const st=w.ratio?acwrSt(w.ratio):null;
+    const clr=st?clrs[st.cls]:'#3b82f6';
+    if(w.au>0)html+=`<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${bh.toFixed(1)}" rx="3" fill="${clr}" opacity="0.8"/>`;
+    else html+=`<rect x="${x.toFixed(1)}" y="${(pT+zH-2).toFixed(1)}" width="${bw.toFixed(1)}" height="2" rx="1" fill="rgba(255,255,255,.07)"/>`;
+    if(w.au>0)html+=`<text x="${(x+bw/2).toFixed(1)}" y="${(y-3).toFixed(1)}" text-anchor="middle" fill="#a8c0d8" font-size="9">${w.au}</text>`;
+    html+=`<text x="${(x+bw/2).toFixed(1)}" y="${(H-pB+13).toFixed(1)}" text-anchor="middle" fill="#6a8aaa" font-size="9">${w.label}</text>`;
+    if(w.ratio!==null) acwrPts.push({x:x+bw/2,y:pT+zH-(Math.min(w.ratio,2)/2)*zH});
+  });
+  if(acwrPts.length>1){
+    html+=`<polyline points="${acwrPts.map(p=>`${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ')}" fill="none" stroke="rgba(0,181,204,.5)" stroke-width="1.5" stroke-dasharray="4,2"/>`;
+    acwrPts.forEach(p=>html+=`<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="3" fill="var(--teal)" opacity="0.85"/>`);
+  }
+  html+=`<line x1="${pL}" y1="${pT}" x2="${pL}" y2="${H-pB}" stroke="rgba(255,255,255,.08)" stroke-width="1"/>`;
+  html+=`<line x1="${pL}" y1="${H-pB}" x2="${W-pR}" y2="${H-pB}" stroke="rgba(255,255,255,.08)" stroke-width="1"/>`;
+  html+=`<text x="6" y="${pT+zH/2}" text-anchor="middle" fill="#6a8aaa" font-size="8" transform="rotate(-90,6,${pT+zH/2})">AU</text>`;
+  svg.innerHTML=html;
+}
+
+function drawDaily(sessions){
+  const svg=document.getElementById('chart-daily');if(!svg)return;
+  const days=[];
+  for(let d=13;d>=0;d--){const dt=dAgo(d);days.push({dt,label:fmtS(dt).split(' ')[0],au:sessions.filter(s=>s.date===dt).reduce((a,s)=>a+s.au,0),isT:dt===today()})}
+  const maxAU=Math.max(...days.map(d=>d.au),50);
+  const W=360,H=120,pL=8,pR=8,pT=8,pB=24,bw=(W-pL-pR)/days.length-3;
+  let html='';
+  days.forEach((d,i)=>{
+    const x=pL+i*((W-pL-pR)/days.length)+((W-pL-pR)/days.length-bw)/2;
+    const bh=d.au>0?Math.max((d.au/maxAU)*(H-pT-pB),2):0;
+    const y=pT+(H-pT-pB)-bh;
+    const clr=d.isT?'var(--teal)':'#3b82f6';
+    if(d.au>0)html+=`<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${bh.toFixed(1)}" rx="2" fill="${clr}" opacity="0.8"/>`;
+    else html+=`<rect x="${x.toFixed(1)}" y="${(H-pB-2).toFixed(1)}" width="${bw.toFixed(1)}" height="2" rx="1" fill="rgba(255,255,255,.07)"/>`;
+    if(i%2===0)html+=`<text x="${(x+bw/2).toFixed(1)}" y="${(H-pB+13).toFixed(1)}" text-anchor="middle" fill="${d.isT?'var(--teal)':'#6a8aaa'}" font-size="8" font-weight="${d.isT?'700':'400'}">${d.label}</text>`;
+  });
+  svg.innerHTML=html;
+}
+
+function drawEAChart(well){
+  const svg=document.getElementById('chart-ea');if(!svg)return;
+  const days=[];
+  for(let d=6;d>=0;d--){
+    const dt=dAgo(d);
+    const w=well.find(x=>x.date===dt);
+    days.push({dt,label:fmtS(dt).split(' ')[0],ea:w?.ea??null,isT:dt===today()});
+  }
+  const W=360,H=120,pL=32,pR=8,pT=8,pB=24,zH=H-pT-pB;
+  // EA range: show 0-90 kcal/kg FFM
+  const maxEA=90;
+  let html='';
+  // Threshold zones as background
+  const y30=pT+zH-(30/maxEA)*zH,y45=pT+zH-(45/maxEA)*zH;
+  html+=`<rect x="${pL}" y="${y45.toFixed(1)}" width="${W-pL-pR}" height="${(y30-y45).toFixed(1)}" fill="rgba(217,119,6,.06)"/>`;
+  html+=`<rect x="${pL}" y="${(pT+zH-2).toFixed(1)}" width="${W-pL-pR}" height="${(y30-pT-zH+2).toFixed(1)}" fill="rgba(220,38,38,.06)" transform="scale(1,-1) translate(0,${-(2*pT+2*zH-2).toFixed(0)})"/>`;
+  // Actually: red zone is below y30 (closer to bottom), yellow is between y30 and y45
+  html+=`<rect x="${pL}" y="${y30.toFixed(1)}" width="${W-pL-pR}" height="${(pT+zH-y30).toFixed(1)}" fill="rgba(220,38,38,.06)"/>`;
+  html+=`<rect x="${pL}" y="${y45.toFixed(1)}" width="${W-pL-pR}" height="${(y30-y45).toFixed(1)}" fill="rgba(217,119,6,.06)"/>`;
+  html+=`<rect x="${pL}" y="${pT}" width="${W-pL-pR}" height="${(y45-pT).toFixed(1)}" fill="rgba(22,163,74,.04)"/>`;
+  // Threshold lines
+  html+=`<line x1="${pL}" y1="${y30.toFixed(1)}" x2="${W-pR}" y2="${y30.toFixed(1)}" stroke="rgba(220,38,38,.3)" stroke-width="1" stroke-dasharray="3,2"/>`;
+  html+=`<line x1="${pL}" y1="${y45.toFixed(1)}" x2="${W-pR}" y2="${y45.toFixed(1)}" stroke="rgba(22,163,74,.3)" stroke-width="1" stroke-dasharray="3,2"/>`;
+  html+=`<text x="${(pL-2).toFixed(1)}" y="${(y30+3).toFixed(1)}" text-anchor="end" fill="rgba(220,38,38,.7)" font-size="8">30</text>`;
+  html+=`<text x="${(pL-2).toFixed(1)}" y="${(y45+3).toFixed(1)}" text-anchor="end" fill="rgba(22,163,74,.7)" font-size="8">45</text>`;
+  const bw=(W-pL-pR)/days.length-4;
+  const eaPts=[];
+  days.forEach((d,i)=>{
+    const x=pL+i*((W-pL-pR)/days.length)+((W-pL-pR)/days.length-bw)/2;
+    const lbl=fmtS(d.dt).split(' ')[0];
+    html+=`<text x="${(x+bw/2).toFixed(1)}" y="${(H-pB+13).toFixed(1)}" text-anchor="middle" fill="${d.isT?'var(--teal)':'#6a8aaa'}" font-size="8">${lbl}</text>`;
+    if(d.ea!==null){
+      const capped=Math.min(d.ea,maxEA);
+      const bh=Math.max((capped/maxEA)*zH,2);
+      const y=pT+zH-bh;
+      const clr=d.ea<30?'var(--red)':d.ea<45?'var(--yellow)':'var(--green)';
+      html+=`<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${bh.toFixed(1)}" rx="2" fill="${clr}" opacity="0.8"/>`;
+      if(d.ea!==null)html+=`<text x="${(x+bw/2).toFixed(1)}" y="${(y-3).toFixed(1)}" text-anchor="middle" fill="${clr}" font-size="9">${d.ea}</text>`;
+      eaPts.push({x:x+bw/2,y});
+    } else {
+      html+=`<rect x="${x.toFixed(1)}" y="${(pT+zH-2).toFixed(1)}" width="${bw.toFixed(1)}" height="2" rx="1" fill="rgba(255,255,255,.07)"/>`;
+    }
+  });
+  html+=`<text x="6" y="${pT+zH/2}" text-anchor="middle" fill="#6a8aaa" font-size="8" transform="rotate(-90,6,${pT+zH/2})">kcal</text>`;
+  svg.innerHTML=html;
+}
+
+// ════════════════════════════════════════════════
+// COMEBACK
+// ════════════════════════════════════════════════
+function updateComeback(){
+  const days=parseInt(document.getElementById('cb-s').value);
+  const p=((days-3)/39)*100;
+  document.getElementById('cb-s').style.setProperty('--pct',p+'%');
+  document.getElementById('cb-v').textContent=days+' dní';
+  const {chronic}=computeEWMA(getSess());
+  const w1=chronic?Math.round(chronic*0.6):null,w2=chronic?Math.round(chronic*0.8):null,w3=chronic?Math.round(chronic*1.0):null;
+  document.getElementById('cb-out').innerHTML=`
+    <div class="cb-step"><div class="cb-num" style="background:var(--grbg);color:var(--green)">1</div><div class="cb-tx"><strong>Týden 1 · 60 %${w1?' (~'+w1+' AU)':''}</strong>Kardio se vrátí dříve než šlachy. Pohyb bez bolesti. Clarkson 2002.</div></div>
+    <div class="cb-step"><div class="cb-num" style="background:var(--yebg);color:var(--yellow)">2</div><div class="cb-tx"><strong>Týden 2 · 80 %${w2?' (~'+w2+' AU)':''}</strong>Sleduj EWMA ACWR. Nepřekroč 1.3.</div></div>
+    <div class="cb-step"><div class="cb-num" style="background:rgba(0,181,204,.1);color:var(--teal)">3</div><div class="cb-tx"><strong>Týden 3+ · 100 %${w3?' (~'+w3+' AU)':''}</strong>+10 % AU/týden max. Tkáňová kondice ≠ kardio kondice.</div></div>
+    ${days>21?'<div class="cb-step"><div class="cb-num" style="background:var(--rebg);color:var(--red)">!</div><div class="cb-tx"><strong>Pauza nad 3 týdny</strong>Šlachy potřebují 6–8 týdnů k plné rekondici (Magnusson 2010). Konzultuj fyzioterapeuta.</div></div>':''}
+    <div style="font-size:10px;color:var(--g);margin-top:8px">Mujika &amp; Padilla, MSSE 2000</div>`;
+}
+
+// ════════════════════════════════════════════════
+// EXPORT CSV
+// ════════════════════════════════════════════════
+function exportCSV(){
+  const sessions=getSess(),well=getWell();
+  if(!sessions.length&&!well.length){alert('Žádná data k exportu.');return}
+  const ewma=computeEWMA(sessions);
+  let csv='Datum,Sport,Délka (min),sRPE,AU,EWMA Acute,EWMA Chronic,ACWR,Jídlo po tréninku,Příjem (kcal),EEE (kcal),EA (kcal/kg FFM),Spánek (h),Pocit (1-5),Poznámka\n';
+  const dates=new Set([...sessions.map(s=>s.date),...well.map(w=>w.date)]);
+  [...dates].sort().reverse().forEach(date=>{
+    const daySess=sessions.filter(s=>s.date===date);
+    const dayWell=well.find(w=>w.date===date);
+    const ser=ewma.series[date];
+    if(daySess.length){
+      daySess.forEach(s=>{
+        csv+=`${s.date},${s.sport.replace(/[^\x20-\x7E]/g,'')},${s.duration},${s.rpe},${s.au},${ser?Math.round(ser.acute):''},${ser?Math.round(ser.chronic):''},${ser?.ratio??''},${s.fuel?'Ano':'Ne'},${dayWell?.intake??''},${dayWell?.eee??''},${dayWell?.ea??''},${dayWell?.sleep??''},${dayWell?.feel??''},"${(s.notes||'').replace(/"/g,"'")}"\n`;
+      });
+    } else if(dayWell){
+      csv+=`${date},,,,,,,,,${dayWell.intake||''},${dayWell.eee||''},${dayWell.ea||''},${dayWell.sleep||''},${dayWell.feel||''},""\n`;
+    }
+  });
+  const a=document.createElement('a');
+  a.href='data:text/csv;charset=utf-8,\uFEFF'+encodeURIComponent(csv);
+  a.download='atleticky-denik.csv';a.click();
+}
+
+// ════════════════════════════════════════════════
+// RENDER HOME
+// ════════════════════════════════════════════════
+function renderHome(){
+  const sessions=getSess(),well=getWell(),t=today();
+  document.getElementById('home-date').textContent=new Date().toLocaleDateString('cs-CZ',{weekday:'long',day:'numeric',month:'long'});
+  let streak=0;let d=new Date();
+  for(let i=0;i<365;i++){const ds=d.toISOString().split('T')[0];if(sessions.some(s=>s.date===ds)||well.some(w=>w.date===ds)){streak++;d.setDate(d.getDate()-1)}else break}
+  document.getElementById('home-streak').textContent=`🔥 ${streak} ${streak===1?'den':streak<5?'dny':'dní'}`;
+  // ACWR
+  const r=computeEWMA(sessions),st=acwrSt(r.ratio);
+  document.getElementById('home-acwr').innerHTML=r.ratio!==null?
+    `<div class="acwr-head"><div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:6px"><div><div style="font-size:10px;color:var(--g);font-weight:700;letter-spacing:.06em;text-transform:uppercase;margin-bottom:3px">EWMA ACWR</div><div style="font-size:52px;font-weight:900;letter-spacing:-.03em;line-height:1;color:${clrs[st.cls]}">${r.ratio}</div><div style="font-size:13px;color:var(--g);margin-top:3px">${st.label}</div></div><div style="text-align:right"><span class="badge ${r.reliable?'ok':'warn'}" style="margin-bottom:6px;display:inline-block">${r.reliable?'✓ Spolehlivé':'⟳ Buduje se'}</span><div style="font-size:11px;color:var(--g)">Akutní <strong style="color:var(--teal)">${r.acute} AU</strong></div><div style="font-size:11px;color:var(--g)">Chronická <strong style="color:var(--w)">${r.chronic} AU</strong></div><div style="font-size:10px;color:var(--g);margin-top:2px">${r.daysData} dní dat</div></div></div><div style="font-size:12px;color:var(--g2)">${st.desc}</div><div class="az-row"><div class="az b"></div><div class="az g"></div><div class="az g"></div><div class="az o"></div><div class="az r"></div></div><div class="az-lb"><span>0</span><span>0.8</span><span>1.3</span><span>1.5</span><span>2.0</span></div></div>`:
+    `<div class="sc neutral"><div class="sc-row"><div class="sc-ic">📊</div><div class="sc-lb neutral">EWMA ACWR: čeká na data</div></div><div class="sc-tx neutral">Zaznamenej první trénink tlačítkem +. Výpočet: sRPE × min = AU → EWMA Acute/Chronic.</div></div>`;
+  // EA alert
+  const todayWell=well.find(w=>w.date===t);
+  const eaAlert=document.getElementById('home-ea-alert');
+  if(todayWell?.ea!==undefined&&todayWell.ea!==null){
+    const st2=eaStatus(todayWell.ea);
+    if(st2.cls!=='green'){
+      eaAlert.innerHTML=`<div class="sc ${st2.cls}" style="margin-bottom:10px"><div class="sc-row"><div class="sc-ic">${st2.icon}</div><div class="sc-lb ${st2.cls}">EA dnes: ${todayWell.ea} kcal/kg FFM</div></div><div class="sc-tx ${st2.cls}">${st2.desc}</div></div>`;
+    } else eaAlert.innerHTML='';
+  } else eaAlert.innerHTML='';
+  // Daily basics
+  const fuelOK=sessions.filter(s=>s.date===t).some(s=>s.fuel);
+  const eaOK=!!todayWell?.ea;
+  document.getElementById('home-daily').innerHTML=[
+    {done:!!todayWell,ic:'😴',t:'Wellness & EA',s:todayWell?`${todayWell.sleep}h spánek${todayWell.ea?' · EA '+todayWell.ea+' kcal/kg':''}`:'Zaznamenat spánek, pocit a EA',fn:'openWM()'},
+    {done:fuelOK,ic:'🍽️',t:'Jídlo po tréninku',s:fuelOK?'Zaznamenáno ✓':'Do 45 min: sacharidy + bílkoviny',fn:null},
+    {done:sessions.filter(s=>s.date===t).length>0,ic:'⚡',t:'Trénink',s:sessions.filter(s=>s.date===t).length>0?`${sessions.filter(s=>s.date===t).length}× · ${sessions.filter(s=>s.date===t).reduce((a,s)=>a+s.au,0)} AU`:'Zaznamenat tréninkem (tlačítko +)',fn:'openModal()'},
+  ].map(it=>`<div style="display:flex;align-items:flex-start;gap:12px;padding:11px 12px;border-radius:10px;background:${it.done?'rgba(22,163,74,.06)':'rgba(255,255,255,.03)'};border:1px solid ${it.done?'rgba(22,163,74,.2)':'var(--bd)'};margin-bottom:7px;cursor:${it.fn?'pointer':'default'}" ${it.fn?`onclick="${it.fn}"`:''}><div style="width:22px;height:22px;border-radius:50%;background:${it.done?'var(--green)':'var(--bd)'};display:flex;align-items:center;justify-content:center;font-size:11px;flex-shrink:0;color:#fff;margin-top:1px">${it.done?'✓':it.ic}</div><div><div style="font-size:13px;font-weight:${it.done?'600':'700'};color:${it.done?'var(--green)':'var(--w)'}">${it.t}</div><div style="font-size:11px;color:var(--g);margin-top:1px">${it.s}</div></div></div>`).join('');
+  // Recent
+  const rec=sessions.slice(0,4);
+  document.getElementById('home-sessions').innerHTML=rec.length?rec.map(s=>`<div class="sess-item"><div class="sess-sp">${s.sport.split(' ')[0]}</div><div style="flex:1"><div style="font-size:13px;font-weight:700">${s.sport.split(' ').slice(1).join(' ')||s.sport}</div><div style="font-size:11px;color:var(--g);margin-top:2px">${fmtL(s.date)} · ${s.duration} min · RPE ${s.rpe}${s.fuel?'':' · ⚠️ bez jídla'}</div></div><div style="text-align:right"><div style="font-size:13px;font-weight:800;color:var(--teal)">${s.au}</div><div style="font-size:10px;color:var(--g)">AU</div></div></div>`).join(''):
+    `<div class="empty"><div style="font-size:36px;margin-bottom:10px">🏋️</div><div style="font-size:15px;font-weight:700;margin-bottom:5px">Žádné tréninky</div><div style="font-size:12px;color:var(--g)">Stiskni + a zaznamenej první trénink.</div></div>`;
+}
+
+// ════════════════════════════════════════════════
+// RENDER DASHBOARD
+// ════════════════════════════════════════════════
+function renderDash(){
+  const sessions=getSess(),r=computeEWMA(sessions),st=acwrSt(r.ratio);
+  document.getElementById('dash-card').innerHTML=`<div class="sc ${st.cls}"><div class="sc-row"><div class="sc-ic">${st.icon}</div><div class="sc-lb ${st.cls}">${st.label}${r.ratio?' · ACWR '+r.ratio:''}</div></div><div class="sc-tx ${st.cls}">${st.desc}</div><div style="margin-top:8px"><span class="badge ${r.reliable?'ok':'warn'}">${r.reliable?'✓ EWMA spolehlivé ('+r.daysData+' dní)':'⟳ EWMA se buduje ('+r.daysData+'/21+ dní)'}</span></div></div>`;
+  drawWeekly(sessions);drawDaily(sessions);updateComeback();
+}
+
+// ════════════════════════════════════════════════
+// RENDER SESSIONS
+// ════════════════════════════════════════════════
+function renderSessions(){
+  const sessions=getSess(),el=document.getElementById('sess-all');
+  if(!sessions.length){el.innerHTML=`<div class="empty"><div style="font-size:36px;margin-bottom:10px">📋</div><div style="font-size:15px;font-weight:700;margin-bottom:5px">Žádné tréninky</div><div style="font-size:12px;color:var(--g)">Záznamy se ukládají v prohlížeči (localStorage). Export CSV dostupný po prvním záznamu.</div></div>`;return}
+  const byDate={};sessions.forEach(s=>{if(!byDate[s.date])byDate[s.date]=[];byDate[s.date].push(s)});
+  let html='';
+  Object.keys(byDate).sort().reverse().forEach(date=>{
+    const ds=byDate[date];
+    html+=`<div style="font-size:11px;font-weight:700;color:var(--g);letter-spacing:.06em;text-transform:uppercase;margin:12px 0 6px">${fmtL(date)} · ${ds.reduce((a,s)=>a+s.au,0)} AU</div>`;
+    ds.forEach(s=>{html+=`<div class="sess-item"><div class="sess-sp">${s.sport.split(' ')[0]}</div><div style="flex:1"><div style="font-size:13px;font-weight:700">${s.sport.split(' ').slice(1).join(' ')||s.sport}</div><div style="font-size:11px;color:var(--g);margin-top:2px">${s.duration} min · RPE ${s.rpe}${s.fuel?'':' · ⚠️ bez jídla'}${s.notes?' · '+s.notes:''}</div></div><div style="display:flex;flex-direction:column;align-items:flex-end;gap:3px"><div style="font-size:13px;font-weight:800;color:var(--teal)">${s.au} AU</div><button class="del-btn" onclick="deleteSession(${s.id})">🗑</button></div></div>`});
+  });
+  el.innerHTML=html;
+}
+
+// ════════════════════════════════════════════════
+// RENDER WELLNESS
+// ════════════════════════════════════════════════
+function renderWell(){
+  const well=getWell(),t=today();
+  const tw=well.find(w=>w.date===t);
+  const ffm=getFFM();
+  // Today's EA card
+  const eaEl=document.getElementById('well-ea-today');
+  if(tw?.ea!==undefined&&tw.ea!==null){
+    const st=eaStatus(tw.ea);
+    eaEl.innerHTML=`<div class="ea-head" style="background:${st.cls==='green'?'var(--grbg)':st.cls==='yellow'?'var(--yebg)':'var(--rebg)'};border-color:${st.cls==='green'?'var(--grbd)':st.cls==='yellow'?'var(--yebd)':'var(--rebd)'}"><div style="font-size:11px;color:${clrs[st.cls]};font-weight:700;letter-spacing:.06em;text-transform:uppercase;margin-bottom:4px">DNEŠNÍ EA · IOC 2023</div><div class="ea-big" style="color:${clrs[st.cls]}">${tw.ea}</div><div style="font-size:13px;color:var(--g);margin-top:3px">kcal/kg FFM · ${st.label}</div><div style="font-size:12px;margin-top:8px;line-height:1.5;color:${st.cls==='green'?'#bbf7d0':st.cls==='yellow'?'#fde68a':'#fecaca'}">${st.desc}</div><div class="ea-thresh"><div class="ea-seg" style="flex:30;background:var(--rebg);border:1px solid var(--rebd)"></div><div class="ea-seg" style="flex:15;background:var(--yebg);border:1px solid var(--yebd)"></div><div class="ea-seg" style="flex:45;background:var(--grbg);border:1px solid var(--grbd)"></div></div><div style="display:flex;justify-content:space-between;font-size:9px;color:var(--g);margin-top:3px"><span>0</span><span>30</span><span>45</span><span>90+</span></div></div>`;
+  } else {
+    eaEl.innerHTML=`<div class="sc neutral" style="margin-bottom:10px"><div class="sc-row"><div class="sc-ic">⚡</div><div class="sc-lb neutral">EA dnes nezaznamenáno</div></div><div class="sc-tx neutral">${ffm?'Zaznamenej příjem a výdej z hodinek ve wellness záznamu.':'Nejprve zadej svou váhu v nastavení (⚙️ vpravo nahoře).'}</div></div>`;
+  }
+  // Form
+  const formEl=document.getElementById('well-form');
+  if(tw){
+    formEl.innerHTML=`<div class="sc green" style="margin-bottom:10px"><div class="sc-row"><div class="sc-ic">✅</div><div class="sc-lb green">Dnešní wellness uložen</div></div><div class="sc-tx green">${tw.sleep}h spánek · pocit ${tw.feel}/5${tw.ea?' · EA '+tw.ea+' kcal/kg':''}</div></div><button class="btn btn-g" onclick="openWM()" style="margin-bottom:12px">Přepsat dnešní záznam</button>`;
+  } else {
+    formEl.innerHTML=`<button class="btn btn-p" onclick="openWM()" style="margin-bottom:12px">Zaznamenat wellness + EA →</button>`;
+  }
+  // Averages
+  const last7=well.filter(w=>w.date>=dAgo(6));
+  const sessions=getSess(),last7s=sessions.filter(s=>s.date>=dAgo(6));
+  const avg=a=>a.length?parseFloat((a.reduce((s,v)=>s+v,0)/a.length).toFixed(1)):null;
+  const avgSl=avg(last7.map(w=>w.sleep));
+  const avgFl=avg(last7.map(w=>w.feel));
+  const avgEA=avg(last7.filter(w=>w.ea!=null).map(w=>w.ea));
+  const fuelPct=last7s.length?Math.round(last7s.filter(s=>s.fuel).length/last7s.length*100):null;
+  const eaC=avgEA===null?'var(--g)':avgEA<30?'var(--red)':avgEA<45?'var(--yellow)':'var(--green)';
+  document.getElementById('well-avgs').innerHTML=`
+    <div class="well-card"><div class="well-val" style="color:${avgSl===null?'var(--g)':avgSl>=8?'var(--green)':avgSl>=7?'var(--yellow)':'var(--red)'}">${avgSl??'–'}h</div><div class="well-lb">Průměr spánku</div></div>
+    <div class="well-card"><div class="well-val" style="color:${avgFl===null?'var(--g)':avgFl>=4?'var(--green)':avgFl>=3?'var(--yellow)':'var(--red)'}">${avgFl??'–'}/5</div><div class="well-lb">Průměr pocitu</div></div>
+    <div class="well-card"><div class="well-val" style="color:${eaC}">${avgEA??'–'}</div><div class="well-lb">Průměr EA kcal/kg</div></div>
+    <div class="well-card"><div class="well-val" style="color:${last7s.length?fuelPct>=80?'var(--green)':fuelPct>=50?'var(--yellow)':'var(--red)':'var(--g)'}">${fuelPct??'–'}%</div><div class="well-lb">Jídlo po tréninku</div></div>`;
+  drawEAChart(well);
+}
+
+// ════════════════════════════════════════════════
+// ROUTING
+// ════════════════════════════════════════════════
+function renderAll(){
+  const p=document.querySelector('.pg.on')?.id;
+  renderHome();
+  if(p==='pg-dash')renderDash();
+  else if(p==='pg-sessions')renderSessions();
+  else if(p==='pg-well')renderWell();
+}
+function showPage(n){
+  document.querySelectorAll('.pg').forEach(p=>p.classList.remove('on'));
+  document.querySelectorAll('.ni').forEach(b=>b.classList.remove('on'));
+  document.getElementById('pg-'+n).classList.add('on');
+  document.getElementById('ni-'+n).classList.add('on');
+  document.getElementById('app').scrollTop=0;
+  if(n==='home')renderHome();
+  else if(n==='dash')renderDash();
+  else if(n==='sessions')renderSessions();
+  else if(n==='well')renderWell();
+}
+
+// ════════════════════════════════════════════════
+// INIT
+// ════════════════════════════════════════════════
+document.addEventListener('DOMContentLoaded',()=>{
+  // Prompt settings if not set
+  const s=getSettings();
+  if(!s.weight) setTimeout(openSettings,800);
+  renderHome();
+  // Demo mode
+  if(!getSess().length&&location.search.includes('demo')){
+    const demo=[];
+    const sp=['⚾ Baseball','⚽ Fotbal','🏋️ Silák','🏃 Atletika'];
+    for(let d=55;d>=0;d--){
+      if(Math.random()>.42){
+        const dt=dAgo(d),rpe=3+Math.floor(Math.random()*6),dur=55+Math.floor(Math.random()*65);
+        demo.push({id:Date.now()+d*1000+(Math.random()*999|0),date:dt,sport:sp[Math.floor(Math.random()*sp.length)],duration:dur,rpe,au:rpe*dur,fuel:Math.random()>.3,notes:''});
+      }
+    }
+    saveSess(demo.sort((a,b)=>b.date.localeCompare(a.date)));
+    // Demo wellness with EA
+    saveSet({weight:80,bodyFat:12});
+    const ffm=getFFM();
+    const demoWell=[];
+    for(let d=13;d>=0;d--){
+      if(Math.random()>.3){
+        const intake=2400+Math.floor(Math.random()*1200);
+        const eee=300+Math.floor(Math.random()*600);
+        demoWell.push({date:dAgo(d),sleep:6.5+Math.random()*2.5,feel:2+Math.floor(Math.random()*4),sore:1+Math.floor(Math.random()*4),intake,eee,ea:calcEA(intake,eee,ffm)});
+      }
+    }
+    saveWell2(demoWell);
+    renderHome();
+  }
+});
+</script>
+</body>
+</html>
